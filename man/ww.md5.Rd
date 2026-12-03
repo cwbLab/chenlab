@@ -19,7 +19,7 @@ ww.md5(
 
 \item{recursive}{Logical. Should the listing recurse into directories? As with \link[base:list.files]{base::list.files}. Only applicable when the \code{object} is a directory!}
 
-\item{opfile}{Output file name.}
+\item{opfile}{Output file name. The file will be continuously updated in \code{append} mode, allowing real-time monitoring of the results.}
 
 \item{mc.cores}{Number of cores used for parallel computation. By default, the maximum computing resources are used.}
 }

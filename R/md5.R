@@ -36,7 +36,7 @@ mymd5 <- function( object , pattern = NULL , recursive = NULL , opfile = NULL , 
   #op
   delete_file <- F
   if( is.null(opfile) ){
-    opfile = tempfile()
+    opfile = paste0( tempfile() , '.txt' )
     delete_file <- T
     message( ww.log_time_title(),  ww.log_text_coloured( "s" ),
              "The temporary file was created and automatically deleted after execution. File path: ",
@@ -114,9 +114,6 @@ mymd5 <- function( object , pattern = NULL , recursive = NULL , opfile = NULL , 
 #######
 
 
-
-
-
 #' Compute MD5 Checksums
 #'
 #' @description
@@ -126,7 +123,7 @@ mymd5 <- function( object , pattern = NULL , recursive = NULL , opfile = NULL , 
 #' @param object Path to a file or directory.
 #' @param pattern An optional regular expression. Only file names which match the regular expression will be returned. As with [base::list.files]. Only applicable when the `object` is a directory!
 #' @param recursive Logical. Should the listing recurse into directories? As with [base::list.files]. Only applicable when the `object` is a directory!
-#' @param opfile Output file name.
+#' @param opfile Output file name. The file will be continuously updated in `append` mode, allowing real-time monitoring of the results.
 #' @param mc.cores Number of cores used for parallel computation. By default, the maximum computing resources are used.
 #'
 #' @returns
