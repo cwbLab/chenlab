@@ -68,27 +68,39 @@ ww.qsave <- function(filename, ... ,
   }
 
   ##########force
-  if( !force & base::file.exists( filename ) ){
-    if ( base::interactive() ){
-      choice <- utils::menu(c("Yes", "No"),
-                            title = ww.log_text_coloured( text = sprintf("⚠️ '%s' already exists. Do you want to overwrite it?",  filename  ) , color = 'yellow' )
-                            )
-      if( choice != 1  ){
-        message( ww.log_time_title() , '⚠️ Operation cancelled.'  )
-        return(base::invisible(NULL))
-      }else{
-        message(ww.log_time_title() ,
-                ww.log_text_coloured(  text = paste0( filename ,  ' will be overwritten.'  ) , color = '#FF00FF'   )
+  if( base::file.exists( filename ) ){
+    # F
+    if( !force ){
+      if ( base::interactive() ){
+        choice <- utils::menu(c("Yes", "No"),
+                              title = sprintf( "⚠️ '%s' already exists. Do you want to overwrite it?" ,
+                                               ww.log_text_coloured( text = sprintf( "%s" ,  filename  ) , color = 'yellow' )
+                              )
         )
+        if( choice != 1  ){
+          message( ww.log_time_title() , '⚠️ Operation cancelled.'  )
+          return(base::invisible(NULL))
+        }else{
+          force = T
+        }
+        #
+      }else{
+        warning(
+          sprintf("⚠️ '%s' already exists and will not be overwritten. Set `force = TRUE` to overwrite it.",  filename  )
+        )
+        return(base::invisible(NULL))
       }
-      #
-    }else{
-      warning(
-        sprintf("⚠️ '%s' already exists and will not be overwritten. Set `force = TRUE` to overwrite it.",  filename  )
+    }
+
+    # T
+    if(  force  ){
+      message( ww.log_time_title() ,
+               ww.log_text_coloured(  text = filename , color = '#FF00FF'   ) ,
+               ' will be overwritten.'
       )
-      return(base::invisible(NULL))
     }
   }
+
 
   ##########
   message( ww.log_time_title() , ww.log_text_coloured( s.c = 's' ),

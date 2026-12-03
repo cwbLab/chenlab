@@ -10,10 +10,11 @@ mymd5 <- function( object , pattern = NULL , recursive = NULL , opfile = NULL , 
   if (   !dir.exists(  object  )  ){
     files = object
   }else{
+    #
     files = list.files(
       path = object ,
-      pattern = pattern,
-      full.names = TRUE,
+      pattern = pattern ,
+      full.names = TRUE ,
       recursive = recursive
     )
     #
@@ -32,7 +33,36 @@ mymd5 <- function( object , pattern = NULL , recursive = NULL , opfile = NULL , 
     stop( 'No files available for MD5 calculation.' )
   }
 
+  #op
+  delete_file <- F
+  if( is.null(opfile) ){
+    opfile = tempfile()
+    delete_file <- T
+    message( ww.log_time_title(),  ww.log_text_coloured( "s" ),
+             "The temporary file was created and automatically deleted after execution. File path: ",
+             ww.log_text_coloured( text = opfile , color = 'red' ),
+             '.'
+    )
+
+  }else{
+    message( ww.log_time_title(), ww.log_text_coloured( "s" ),
+             "Output file path: ",
+             ww.log_text_coloured( text = opfile , color = 'red' ),
+             '.'
+    )
+
+  }
+
   #md5
+  colNames <- c(  'file_path' , 'dir_name' , 'file_name' , 'MD5' , 'size_B' , 'size_MB' , 'size_GB' ,
+                  'is_dir', 'is_symbolic_link' , 'linked_to'
+  )
+  op <- as.list( colNames )
+  names(op) <- colNames
+  fwrite( op , file = opfile , sep = '\t' , col.names = F )
+
+
+  #
   res <- ww.mc(files, function(x){
     #
     m_value <- tools::md5sum( x )
@@ -43,7 +73,7 @@ mymd5 <- function( object , pattern = NULL , recursive = NULL , opfile = NULL , 
     link_p <- Sys.readlink(x)
     is_symlink <- !is.na(link_p) && nzchar(link_p)
 
-    op <- as.list( c(
+    op <- as.list(  c(
       x ,
       dirname = dirname(x),
       filename = basename(x),
@@ -54,22 +84,26 @@ mymd5 <- function( object , pattern = NULL , recursive = NULL , opfile = NULL , 
       isdir = file.info(x)$isdir,
       islink = is_symlink,
       link_path = link_p
+      )  )
+    #
+    names(op) <- colNames
+    #
+    fwrite( op , file = opfile , sep = '\t' , col.names = F , append = T )
 
-      )   )
+    #
     return( op )
     #
-  } , mc.cores = mc.cores )
+  } , mc.cores = mc.cores ,time = F )
   res <- rbindlist(res) %>% as.data.frame()
-  colnames(res) <- c(  'file_path' , 'dir_name' , 'file_name' , 'MD5' , 'size_B' , 'size_MB' , 'size_GB' ,
-                       'is_dir', 'is_symbolic_link' , 'linked_to'
-                       )
+  colnames(res) <- colNames
 
   #
-  if( !is.null(opfile)  ){
-    fwrite( res , file = opfile , sep = '\t' )
+  if( delete_file ){
+    unlink( opfile )
   }
-
   #
+  message( ww.log_time_title() , ww.log_text_coloured( s.c = 'c'  ) )
+
   return(res)
 
 }
